@@ -1,0 +1,72 @@
+model:
+  max_seq_length: 4096
+  load_from: ./outputs/omr_mini_lora_r32/checkpoint-final
+  use_peft: True
+
+dataset:
+  train_samples: null
+  test_samples: null
+
+sft_config:
+  dataset_text_field: "text"
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 32
+  num_train_epochs: 1
+  optim: "adamw_8bit"
+  weight_decay: 0.001
+  learning_rate: 5.0e-5
+  lr_scheduler_type: "cosine"
+  warmup_steps: 5
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 2
+  bf16: True
+  fp16: False
+  gradient_checkpointing: True
+  max_grad_norm: 1.0
+  push_to_hub: False
+  report_to: null
+  run_name: gsm8k-sft
+  seed: 42
+  max_length: 4096
+  packing: False
+
+peft_config:
+  r: 8
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "up_proj"
+    - "down_proj"
+  lora_alpha: 16 # usually 2*r
+  use_gradient_checkpointing: unsloth
+  random_state: 3407
+
+grpo_config:
+  temperature: 0.99
+  learning_rate: 3.0e-6
+  lr_scheduler_type: "linear"
+  optim: "adamw_torch_fused"
+  logging_steps: 1
+  per_device_train_batch_size: 32
+  gradient_accumulation_steps: 4
+  importance_sampling_level: "sequence"
+  num_generations: 8
+  max_prompt_length: 256
+  max_completion_length: 2048
+  num_train_epochs: 3
+  save_steps: 500
+  report_to: "wandb"
+  output_dir: outputs/gsm8k_grpo/
+  bf16: True
+  epsilon_high: 0.28
+  # epsilon: 10
+  warmup_steps: 100
+  warmup_ratio: 0.0
+  loss_type: dapo
+  scale_rewards: False
+  num_iterations: 1
+  beta: 0.001
+  weight_decay: 0.0
