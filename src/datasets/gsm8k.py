@@ -4,6 +4,8 @@ from datasets import load_dataset, Dataset
 
 def preprocess_dataset(example):
     question = example["question"]
+    question = f"{SYSTEM_PROMPT}\n\nProblem:\n{question}"
+
     answer = example["answer"]
     hashes_idx = answer.find("#### ")
     
@@ -21,7 +23,6 @@ def preprocess_dataset(example):
 
 def apply_chat_template(sample, tokenizer):
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": sample["question"]},
         {"role": "assistant", "content": sample["answer"]},
     ]

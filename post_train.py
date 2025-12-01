@@ -1,4 +1,9 @@
 import os
+import torch._dynamo
+torch._dynamo.config.suppress_errors = True  # Fallback to eager mode on errors
+# Or disable completely:
+torch._dynamo.disable()
+
 import torch
 from unsloth import FastLanguageModel
 from trl import GRPOTrainer
@@ -153,12 +158,12 @@ def train(dataset_loader):
         max_seq_length = max_seq_length,
         load_in_4bit = False,
         gpu_memory_utilization = 0.9,
-        full_finetuning=True,
+        full_finetuning = False,
     )
-    # model = FastLanguageModel.get_peft_model(
-    #     model,
-    #     **CONFIG.peft_config.__dict__,
-    # )
+    model = FastLanguageModel.get_peft_model(
+        model,
+        **CONFIG.peft_config.__dict__,
+    )
     FastLanguageModel.for_training(model)
 
     train_dataset = dataset_loader("train", tokenizer)

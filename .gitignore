@@ -12,3 +12,4 @@ outputs/
 wandb/
 unsloth_compiled_cache/
 unsloth_training_checkpoints/
+trainer_output/
